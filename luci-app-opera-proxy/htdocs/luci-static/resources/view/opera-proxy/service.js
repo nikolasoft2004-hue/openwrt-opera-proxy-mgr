@@ -236,6 +236,11 @@ var SERVER_CURL_MAX_S = 15;
 var SERVER_PROBE_URL = 'https://ipv4.icanhazip.com';
 var SERVER_WATCH_MAX_S = SERVER_CURL_MAX_S + 5;
 
+var PING_URL = 'http://connectivitycheck.gstatic.com/generate_204';
+var PING_TIMEOUT_S = 6;
+var PING_MIN_GAP_MS = 7000;
+var PING_COLD_MS = 60000;
+
 var SERVER_STORE_KEY = 'opera-proxy-server';
 
 var COLORS = {
@@ -430,6 +435,8 @@ return L.Class.extend({
     _fastStart: 0,
     _servers: {},
     _tried: {},
+    _discovering: {},
+    _ping: {},
     _listening: {},
     _netstatMissing: false,
     _autostartEnabled: false,
@@ -442,6 +449,8 @@ return L.Class.extend({
         this._servers = {};
         this._tried = {};
         this._listening = {};
+        this._discovering = {};
+        this._ping = {};
 
         try {
             this._servers = JSON.parse(window.localStorage.getItem(SERVER_STORE_KEY) || '{}') || {};
@@ -454,10 +463,9 @@ return L.Class.extend({
         this._rpc  = deps.rpc;
 
         this._callInitAction = this._rpc.declare({
-            object: 'luci',
-            method: 'setInitAction',
-            params: [ 'name', 'action' ],
-            expect: { result: false }
+            object: 'rc',
+            method: 'init',
+            params: [ 'name', 'action' ]
         });
 
         this._callServiceList = this._rpc.declare({
@@ -692,6 +700,91 @@ return L.Class.extend({
         }).catch(function() {});
     },
 
+    pingInstance: function(inst, warm) {
+        var addr = testAddress(inst.bind);
+        var args = ['--silent', '--output', '/dev/null', '--write-out', '%{http_code} %{time_total}\n', '--max-time', String(PING_TIMEOUT_S)]
+            .concat(inst.mode === 'SOCKS5' ? ['--socks5-hostname', addr] : ['--proxy', 'http://' + addr], warm ? [PING_URL, PING_URL] : [PING_URL]);
+
+        return this._fs.exec('/usr/bin/curl', args).then(function(res) {
+            var lines = String((res && res.stdout) || '').trim().split('\n');
+            var m = /^([0-9]{3}) ([0-9.]+)/.exec(lines[lines.length - 1].trim());
+
+            if (!m)
+                return { err: 'fail' };
+
+            if (/^[23]/.test(m[1]))
+                return { ms: Math.max(1, Math.round(parseFloat(m[2]) * 1000)) };
+
+            if (m[1] === '000')
+                return { err: (res && res.code === 28) ? 'timeout' : 'fail' };
+
+            return { err: 'http', code: m[1] };
+        }, function() {
+            return { err: 'fail' };
+        });
+    },
+
+    pingTick: function(force) {
+        var self = this;
+
+        if (!this._last || !this._root || this._busy || document.hidden)
+            return;
+
+        var now = Date.now();
+        var alive = {};
+
+        this._last.instances.forEach(function(inst) {
+            var key = inst.name + ':' + self.keyOf(inst);
+
+            if (!inst.pid)
+                return;
+
+            alive[key] = true;
+
+            if (!inst.listening || self._discovering[key])
+                return;
+
+            var p = self._ping[key] || (self._ping[key] = { res: null, at: 0, busy: false });
+
+            if (p.busy || (!force && (now - p.at) < PING_MIN_GAP_MS))
+                return;
+
+            var warm = inst.mode === 'SOCKS5' || !p.res || p.res.ms == null || (now - p.at) > PING_COLD_MS;
+
+            p.busy = true;
+            p.at = now;
+
+            self.pingInstance(inst, warm).then(function(res) {
+                p.res = res;
+                p.busy = false;
+                self.applyData();
+            });
+        });
+
+        Object.keys(this._ping).forEach(function(key) {
+            if (!alive[key])
+                delete self._ping[key];
+        });
+    },
+
+    pingText: function(inst) {
+        if (!inst.pid)
+            return '';
+
+        var p = this._ping[inst.name + ':' + this.keyOf(inst)];
+
+        if (!p || !p.res)
+            return inst.listening ? '...' : '';
+
+        if (p.res.ms != null)
+            return _('%d ms').format(p.res.ms);
+
+        if (p.res.err === 'timeout')
+            return _('Timeout');
+
+        return (p.res.err === 'http') ? _('HTTP %d').format(p.res.code) : _('No reply');
+    },
+
     attachServers: function(instances) {
         var self = this;
 
@@ -708,7 +801,10 @@ return L.Class.extend({
                     return;
 
                 self._tried[key] = true;
-                self.discoverServer(i);
+                self._discovering[key] = true;
+                self.discoverServer(i).then(function() {
+                    delete self._discovering[key];
+                });
             });
         }
 
@@ -824,6 +920,9 @@ return L.Class.extend({
             };
         }
 
+        if (kind === 'ping')
+            return plain(this.pingText(inst));
+
         if (kind === 'pid' || kind === 'rss' || kind === 'uptime') {
             return plain(!inst.pid ? '' :
                 (kind === 'pid' ? String(inst.pid) :
@@ -926,6 +1025,7 @@ return L.Class.extend({
             this._last = data;
             this.applyData();
             this.scheduleFastRefresh();
+            this.pingTick(false);
         }, this)).catch(L.bind(function(err) {
             setContent(this._errNode, E('div', { 'class': 'alert-message danger' }, E('p', {},
                 _('Status read failed:') + ' ' + ((err && err.message) ? err.message : _('unknown error')))));
@@ -999,6 +1099,11 @@ return L.Class.extend({
             startText = isEnabled ? _('Disabling autostart ...') : _('Enabling autostart ...');
             job = function() {
                 return self._callInitAction(SERVICE_NAME, rcAction).then(function() {
+                    return self.fetchAutostartEnabled();
+                }).then(function(now) {
+                    if (now !== !isEnabled)
+                        throw new Error(_('Operation failed'));
+
                     return isEnabled ? _('Autostart disabled') : _('Autostart enabled');
                 });
             };
@@ -1200,6 +1305,11 @@ return L.Class.extend({
 
         o = s.option(LiveCell, 'opera_state', _('State'));
         o.cell = 'state';
+        o.modalonly = false;
+        o.editable = true;
+
+        o = s.option(LiveCell, 'opera_ping', _('Ping'));
+        o.cell = 'ping';
         o.modalonly = false;
         o.editable = true;
 
@@ -1506,6 +1616,14 @@ return L.Class.extend({
         });
 
         this.refreshStatus();
+
+        if (!this._visRegistered) {
+            this._visRegistered = true;
+            document.addEventListener('visibilitychange', function() {
+                if (!document.hidden && self._root && document.body.contains(self._root))
+                    self.pingTick(true);
+            });
+        }
 
         if (!this._pollRegistered) {
             this._poll.add(function() { return self.refreshStatus(); }, 8);

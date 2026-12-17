@@ -1,5 +1,9 @@
 #!/bin/sh /etc/rc.common
 
+START=95
+STOP=15
+USE_PROCD=1
+
 # Несколько именованных инстансов opera-proxy: каждая секция типа 'service' в
 # /etc/config/opera-proxy - отдельный инстанс procd с именем секции.
 #
@@ -21,10 +25,6 @@
 #  - "start" без аргумента, "reload" и применение настроек в LuCI регистрируют ВСЕ
 #    включённые инстансы (procd перезапускает только те, у которых изменилась
 #    команда, и не трогает работающие без изменений).
-
-START=95
-STOP=15
-USE_PROCD=1
 
 SERVICE_NAME="opera-proxy"
 PROG="/usr/bin/opera-proxy"

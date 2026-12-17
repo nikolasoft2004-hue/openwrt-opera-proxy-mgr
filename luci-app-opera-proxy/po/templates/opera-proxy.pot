@@ -90,6 +90,22 @@ msgid "%dd %dh"
 msgstr ""
 
 #: luci-app-opera-proxy/htdocs/luci-static/resources/view/opera-proxy/service.js
+msgid "%d ms"
+msgstr ""
+
+#: luci-app-opera-proxy/htdocs/luci-static/resources/view/opera-proxy/service.js
+msgid "Timeout"
+msgstr ""
+
+#: luci-app-opera-proxy/htdocs/luci-static/resources/view/opera-proxy/service.js
+msgid "HTTP %d"
+msgstr ""
+
+#: luci-app-opera-proxy/htdocs/luci-static/resources/view/opera-proxy/service.js
+msgid "No reply"
+msgstr ""
+
+#: luci-app-opera-proxy/htdocs/luci-static/resources/view/opera-proxy/service.js
 msgid "Running"
 msgstr ""
 
@@ -227,6 +243,10 @@ msgstr ""
 
 #: luci-app-opera-proxy/htdocs/luci-static/resources/view/opera-proxy/service.js
 msgid "State"
+msgstr ""
+
+#: luci-app-opera-proxy/htdocs/luci-static/resources/view/opera-proxy/service.js
+msgid "Ping"
 msgstr ""
 
 #: luci-app-opera-proxy/htdocs/luci-static/resources/view/opera-proxy/service.js

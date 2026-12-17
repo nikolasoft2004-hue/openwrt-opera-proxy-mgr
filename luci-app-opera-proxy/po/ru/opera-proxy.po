@@ -92,6 +92,22 @@ msgid "%dd %dh"
 msgstr "%dд %dч"
 
 #: luci-app-opera-proxy/htdocs/luci-static/resources/view/opera-proxy/service.js
+msgid "%d ms"
+msgstr "%d мс"
+
+#: luci-app-opera-proxy/htdocs/luci-static/resources/view/opera-proxy/service.js
+msgid "Timeout"
+msgstr "Таймаут"
+
+#: luci-app-opera-proxy/htdocs/luci-static/resources/view/opera-proxy/service.js
+msgid "HTTP %d"
+msgstr "HTTP %d"
+
+#: luci-app-opera-proxy/htdocs/luci-static/resources/view/opera-proxy/service.js
+msgid "No reply"
+msgstr "Нет ответа"
+
+#: luci-app-opera-proxy/htdocs/luci-static/resources/view/opera-proxy/service.js
 msgid "Running"
 msgstr "Работает"
 
@@ -230,6 +246,10 @@ msgstr "Запускать этот экземпляр. Экземпляр бе�
 #: luci-app-opera-proxy/htdocs/luci-static/resources/view/opera-proxy/service.js
 msgid "State"
 msgstr "Состояние"
+
+#: luci-app-opera-proxy/htdocs/luci-static/resources/view/opera-proxy/service.js
+msgid "Ping"
+msgstr "Пинг"
 
 #: luci-app-opera-proxy/htdocs/luci-static/resources/view/opera-proxy/service.js
 msgid "Proxy"

@@ -23,7 +23,7 @@
     "write": {
       "uci": [ "opera-proxy" ],
       "ubus": {
-        "luci": [ "setInitAction" ]
+        "rc": [ "init" ]
       }
     }
   }
