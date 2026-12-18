@@ -15,7 +15,7 @@
 
 Форматы:\
 **`.ipk`** - OpenWrt 24.10 (opkg)\
-**`.apk`** - OpenWrt 25.12 (apk)- не тестировался\
+**`.apk`** - OpenWrt 25.12 (apk)\
 Архитектуры по умолчанию: `mipsel_24kc`, `mips_24kc`, `arm_cortex-a7_neon-vfpv4`, `aarch64_cortex-a53`, `x86_64`.
 
 ## Скриншоты
@@ -56,41 +56,88 @@
 запускает `opera-proxy -version`: менеджер пакетов проверяет только имя архитектуры, а не то, что процессор умеет выполнять
 бинарник, и при несовпадении вы увидите предупреждение вместо молчаливо нерабочей установки.
 
-Вывод терминала при удачной установке:
+### Вывод терминала при быстрой установке скриптом:
 
-    root@router:~# curl -fsSL https://raw.githubusercontent.com/PaWill68/openwrt-opera-proxy-mgr/master/scripts/install.sh | sh
-    Менеджер пакетов: opkg (.ipk), архитектура пакетов: aarch64_cortex-a53
-      % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
-                                     Dload  Upload  Total   Spent   Left   Speed
-    100  33872   0  33872   0      0  30524      0           00:01              0
-    Контрольные суммы: загружен SHA256SUMS
-    Загрузка: opera-proxy_1.32.0-r1_aarch64_cortex-a53.ipk
-      % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
-                                     Dload  Upload  Total   Spent   Left   Speed
-      0      0   0      0   0      0      0      0           00:02              0
-    100  3.05M 100  3.05M   0      0 820.4k      0   00:03   00:03              0
-    Загрузка: luci-app-opera-proxy_1.32.0-r1_all.ipk
-      % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
-                                     Dload  Upload  Total   Spent   Left   Speed
-      0      0   0      0   0      0      0      0           00:02              0
-    100  15824 100  15824   0      0   4712      0   00:03   00:03              0
-    Загрузка: luci-i18n-opera-proxy-ru_1.32.0-r1_all.ipk
-      % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
-                                     Dload  Upload  Total   Spent   Left   Speed
-      0      0   0      0   0      0      0      0           00:03              0
-    100   5180 100   5180   0      0   1364      0   00:03   00:03              0
-    Установка (opkg)...
-    Installing opera-proxy (1.32.0-r1) to root...
-    Installing luci-app-opera-proxy (1.32.0-r1) to root...
-    Installing luci-i18n-opera-proxy-ru (1.32.0-r1) to root...
-    Configuring opera-proxy.
-    Configuring luci-app-opera-proxy.
-    Configuring luci-i18n-opera-proxy-ru.
-    
-    Готово: opera-proxy v1.32.0 (aarch64_cortex-a53) установлен.
-    Веб-интерфейс: LuCI -> Службы -> Opera Proxy (при необходимости обновите страницу через Ctrl+F5).
-    Статус службы: /etc/init.d/opera-proxy status
-    root@router:~#
+<details>
+  <summary>Нажмите, чтобы раскрыть подробности</summary>
+
+  OpenWRT 24.10.x:
+
+  ```text
+  root@router:~# curl -fsSL https://raw.githubusercontent.com/PaWill68/openwrt-opera-proxy-mgr/master/scripts/install.sh | sh
+  Менеджер пакетов: opkg (.ipk), архитектура пакетов: aarch64_cortex-a53
+    % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                   Dload  Upload  Total   Spent   Left   Speed
+  100  33872   0  33872   0      0  32617      0           00:01              0
+  Контрольные суммы: загружен SHA256SUMS
+  Загрузка: opera-proxy_1.33.0-r1_aarch64_cortex-a53.ipk
+    % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                   Dload  Upload  Total   Spent   Left   Speed
+    0      0   0      0   0      0      0      0                              0
+  100  3.05M 100  3.05M   0      0  1.47M      0   00:02   00:02              0
+  Загрузка: luci-app-opera-proxy_1.33.0-r1_all.ipk
+    % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                   Dload  Upload  Total   Spent   Left   Speed
+    0      0   0      0   0      0      0      0                              0
+  100  16502 100  16502   0      0  12037      0   00:01   00:01              0
+  Загрузка: luci-i18n-opera-proxy-ru_1.33.0-r1_all.ipk
+    % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                   Dload  Upload  Total   Spent   Left   Speed
+    0      0   0      0   0      0      0      0                              0
+  100   5255 100   5255   0      0   3808      0   00:01   00:01              0
+  Установка (opkg)...
+  Installing opera-proxy (1.33.0-r1) to root...
+  Installing luci-app-opera-proxy (1.33.0-r1) to root...
+  Installing luci-i18n-opera-proxy-ru (1.33.0-r1) to root...
+  Configuring opera-proxy.
+  Configuring luci-app-opera-proxy.
+  Configuring luci-i18n-opera-proxy-ru.
+
+  Готово: opera-proxy v1.33.0 (aarch64_cortex-a53) установлен.
+  Веб-интерфейс: LuCI -> Службы -> Opera Proxy (при необходимости обновите страницу через Ctrl+F5).
+  Статус службы: /etc/init.d/opera-proxy status
+  root@router:~#
+  ```
+
+  OpenWRT 25.12.x:
+
+  ```text
+  root@OpenWrt:~# curl -fsSL https://raw.githubusercontent.com/PaWill68/openwrt-opera-proxy-mgr/master/scripts/install.sh | sh
+  Менеджер пакетов: apk (.apk), архитектура пакетов: aarch64_cortex-a53 aarch64
+    % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                   Dload  Upload  Total   Spent   Left   Speed
+  100  33872 100  33872   0      0  69664      0                              0
+  Контрольные суммы: загружен SHA256SUMS
+  Загрузка: opera-proxy-1.33.0-r1_aarch64_cortex-a53.apk
+    % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                   Dload  Upload  Total   Spent   Left   Speed
+    0      0   0      0   0      0      0      0                              0
+  100  3.03M 100  3.03M   0      0 795.3k      0   00:03   00:03         850.0k
+  Загрузка: luci-app-opera-proxy-1.33.0-r1_all.apk
+    % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                   Dload  Upload  Total   Spent   Left   Speed
+    0      0   0      0   0      0      0      0                              0
+  100  16427 100  16427   0      0  24012      0                              0
+  Загрузка: luci-i18n-opera-proxy-ru-1.33.0-r1_all.apk
+    % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                   Dload  Upload  Total   Spent   Left   Speed
+    0      0   0      0   0      0      0      0                              0
+  100   5012 100   5012   0      0   7790      0                              0
+  Установка (apk)...
+  (1/3) Installing opera-proxy (1.33.0-r1)
+    Executing opera-proxy-1.33.0-r1.post-install
+  (2/3) Installing luci-app-opera-proxy (1.33.0-r1)
+    Executing luci-app-opera-proxy-1.33.0-r1.post-install
+  (3/3) Installing luci-i18n-opera-proxy-ru (1.33.0-r1)
+    Executing luci-i18n-opera-proxy-ru-1.33.0-r1.post-install
+  OK: 211.3 MiB in 325 packages
+
+  Готово: opera-proxy v1.33.0 (aarch64_cortex-a53) установлен.
+  Веб-интерфейс: LuCI -> Службы -> Opera Proxy (при необходимости обновите страницу через Ctrl+F5).
+  Статус службы: /etc/init.d/opera-proxy status
+  root@OpenWrt:~#
+  ```
+</details>
 
 ### Ручная установка
 
@@ -134,6 +181,12 @@ free прокси на момент публикации являются раб
   (смотреть: `logread -e opera-proxy`). LuCI не даёт создать такую ситуацию: форма отклоняет включение инстанса с занятым адресом.
 * LuCI позволяет создать до 10 инстансов (это мягкий предел страницы, init-скрипт его не проверяет). Но учитывайте, что при
   старте каждый инстанс в первый момент потребляет около 40 МБ оперативной памяти.
+* Столбец "Ping" в таблице инстансов показывает время запроса через прокси инстанса (`curl` к
+  `http://connectivitycheck.gstatic.com/generate_204`, таймаут 6 секунд). Это задержка всей цепочки: роутер - прокси - сервер
+  SurfEasy - интернет. На число влияет страна инстанса: узел в другом регионе дальше. Замер повторяется вместе с обновлением
+  таблицы (примерно раз в 8 секунд), но только пока страница открыта и вкладка браузера видна; закрыли страницу, и запросы
+  прекращаются. Если ответа нет, вместо времени показывается причина: "Таймаут", "HTTP <код>" (ответ с ошибкой) или "Нет ответа"
+  (нет соединения).
 
 ## Управление из консоли
 
